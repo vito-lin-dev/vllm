@@ -436,9 +436,8 @@ def kernel_unified_attention(
     # Apply a plain causal sliding window in the V load. At head size >= 256,
     # masking the loaded V tile with tl.where keeps a second V tile in shared
     # memory and lowers occupancy.
-    # Not for a per-tensor FP8 KV cache with a padded head size: LLVM in Triton 3.8.0
-    # miscompiles that kernel for gfx1201, see
-    # https://github.com/llvm/llvm-project/pull/226689
+    # Not for a per-tensor FP8 KV cache with a padded head size: the LLVM in
+    # Triton 3.8.0 miscompiles that kernel for gfx1201.
     MASK_V_IN_LOAD: tl.constexpr = (
         (SLIDING_WINDOW > 0)
         and USE_CAUSAL
